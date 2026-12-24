@@ -50,6 +50,8 @@ let latestState = {
 // In-memory scheduler state.
 let capacityBytesPerSec = 0;
 let lastCapacityGrowAt = 0;
+let activeKey = '';
+let weightWarmupUntil = 0;
 let lastStartAttempt = new Map();
 let lastMoveAttempt = new Map();
 // id -> last applied downloadLimit in KB/s, or null for unlimited.
@@ -185,7 +187,7 @@ function normalizedShares(count) {
   return weights.map((weight) => weight / total);
 }
 
-async function clearOrApplyDownloadLimits(torrents, activeDownloads) {
+async function clearOrApplyDownloadLimits(torrents, activeDownloads, allowWeightLimit) {
   const activeIndex = new Map(activeDownloads.map((torrent, index) => [torrent.id, index]));
   const shares = activeDownloads.length >= 2 ? normalizedShares(activeDownloads.length) : null;
   const currentIds = new Set(torrents.map((torrent) => torrent.id));
@@ -196,7 +198,7 @@ async function clearOrApplyDownloadLimits(torrents, activeDownloads) {
   for (const torrent of torrents) {
     let desired = null;
     const index = activeIndex.get(torrent.id);
-    if (index !== undefined && shares && capacityBytesPerSec > 0) {
+    if (allowWeightLimit && index !== undefined && shares && capacityBytesPerSec > 0) {
       const share = shares[index];
       desired = Math.max(1, Math.floor((capacityBytesPerSec * share) / 1024));
     }
@@ -225,6 +227,12 @@ async function tick() {
     const queue = torrents.filter((torrent) => !isComplete(torrent) && !isLocalError(torrent));
     const activeDownloads = mode === 'running' ? queue.slice(0, MAX_DOWNLOADS) : [];
     const activeDownloadIds = new Set(activeDownloads.map((torrent) => torrent.id));
+    const currentActiveKey = activeDownloads.map((torrent) => torrent.id).join(',');
+    if (currentActiveKey !== activeKey) {
+      activeKey = currentActiveKey;
+      weightWarmupUntil = now + 3000;
+      lastCapacityGrowAt = now;
+    }
     const shouldRun = new Set(activeDownloadIds);
     if (mode !== 'stopped') {
       for (const torrent of torrents) {
@@ -271,13 +279,15 @@ async function tick() {
 
     const observedTotal = activeDownloads.reduce((sum, torrent) => sum + (Number(torrent.rateDownload) || 0), 0);
     if (observedTotal > capacityBytesPerSec) capacityBytesPerSec = observedTotal;
-    if (mode === 'running' && activeDownloads.length >= 2 && capacityBytesPerSec > 0) {
+    const allowWeightLimit = mode === 'running' && activeDownloads.length >= 2
+      && capacityBytesPerSec > 0 && now >= weightWarmupUntil;
+    if (allowWeightLimit) {
       if (observedTotal >= capacityBytesPerSec * 0.97 && now - lastCapacityGrowAt > 5000) {
         capacityBytesPerSec = Math.ceil(capacityBytesPerSec * 1.2);
         lastCapacityGrowAt = now;
       }
     }
-    await clearOrApplyDownloadLimits(torrents, activeDownloads);
+    await clearOrApplyDownloadLimits(torrents, activeDownloads, allowWeightLimit);
 
     const sum = (field) => torrents.reduce((total, torrent) => total + (Number(torrent[field]) || 0), 0);
     const totalState = {
