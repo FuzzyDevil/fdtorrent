@@ -45,7 +45,6 @@
     filePickName: $('#file-pick-name'),
     deleteDialog: $('#delete-dialog'),
     deleteName: $('#delete-name'),
-    deleteCancel: $('#delete-cancel'),
     deleteCancelX: $('#delete-cancel-x'),
     deleteTorrentOnly: $('#delete-torrent-only'),
     deleteWithFiles: $('#delete-with-files'),
@@ -490,7 +489,7 @@
       els.deleteDialog.close();
       state.deleteTarget = null;
       await refreshOnce();
-      toast(deleteFiles ? 'Торрент и файлы удалены.' : 'Торрент удалён, файлы оставлены.');
+      toast(deleteFiles ? 'Торрент и данные удалены.' : 'Торрент удалён, данные оставлены.');
     } catch (error) {
       toast(error.message, true);
     } finally {
@@ -624,7 +623,6 @@
       if (event.key === 'Escape') hideContextMenu();
     });
 
-    els.deleteCancel.addEventListener('click', () => els.deleteDialog.close());
     els.deleteCancelX.addEventListener('click', () => els.deleteDialog.close());
     els.deleteTorrentOnly.addEventListener('click', () => deleteTorrent(false));
     els.deleteWithFiles.addEventListener('click', () => deleteTorrent(true));
