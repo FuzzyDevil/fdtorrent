@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>FDtor — загрузки</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>FDtor</span>
+      </div>
+      <nav class="nav" aria-label="Разделы FDtor">
+        <button class="nav-item is-active" type="button" data-view="downloads" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4.2-4.2M12 14l4.2-4.2M5 19h14"/></svg>
+          <span>Загрузки</span>
+        </button>
+        <button class="nav-item" type="button" data-view="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+          <span>Настройки</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">Transmission внутри<br>локальная сеть</div>
+    </aside>
+
+    <main class="main">
+      <section id="view-downloads" class="view">
+        <header class="topbar">
+          <div class="toolbar" role="toolbar" aria-label="Управление загрузками">
+            <button id="btn-stop" class="tool-btn danger" type="button" title="Стоп — остановить все загрузки и раздачи" aria-label="Стоп — остановить все загрузки и раздачи">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              <span class="tool-label">Стоп</span>
+            </button>
+            <button id="btn-start" class="tool-btn" type="button" title="Загрузка — запустить или продолжить" aria-label="Загрузка — запустить или продолжить">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-4.2-4.2M12 16l4.2-4.2M5 20h14"/></svg>
+              <span class="tool-label">Загрузка</span>
+            </button>
+            <button id="btn-pause" class="tool-btn" type="button" title="Пауза — приостановить скачивание" aria-label="Пауза — приостановить скачивание">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+              <span class="tool-label">Пауза</span>
+            </button>
+            <button id="btn-add" class="tool-btn accent" type="button" title="Добавить торрент" aria-label="Добавить торрент">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="tool-label">Добавить</span>
+            </button>
+          </div>
+          <div class="top-status" aria-live="polite">
+            <span id="mode-pill" class="mode-pill" data-mode="loading"><span class="mode-dot" aria-hidden="true"></span><span id="mode-label">Подключение…</span></span>
+            <span class="top-stat"><span class="arrow down" aria-hidden="true">↓</span> <span id="total-down">0 Б/с</span></span>
+            <span class="top-stat"><span class="arrow up" aria-hidden="true">↑</span> <span id="total-up">0 Б/с</span></span>
+            <span class="top-stat" id="active-count">0 / 5</span>
+          </div>
+        </header>
+
+        <div id="error-banner" class="banner" role="alert" hidden></div>
+        <div id="loading-note" class="loading-note">Подключаюсь к Transmission…</div>
+        <div id="torrent-list" class="torrent-list"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">↓</div>
+          <h2>Пока ничего не скачивается</h2>
+          <p>Перетащите сюда <b>.torrent</b> или вставьте <b>magnet</b>-ссылку — загрузка начнётся сразу.</p>
+        </div>
+        <div class="drop-hint">Можно перетащить <b>.torrent</b> в любое место этой страницы</div>
+      </section>
+
+      <section id="view-settings" class="view" hidden>
+        <header class="page-header">
+          <h1>Настройки</h1>
+          <p>Папки на NAS и поведение FDtor.</p>
+        </header>
+        <form id="settings-form" class="settings-form" novalidate>
+          <div class="settings-card">
+            <h2>Папки</h2>
+            <label class="field">
+              <span>Папка загрузок</span>
+              <input id="setting-download-dir" name="downloadDir" type="text" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="field-hint">Новые торренты сохраняются сюда. Путь на NAS, например /volume1/Moves/Downloads.</p>
+            <label class="field">
+              <span>Папка завершённых</span>
+              <input id="setting-completed-dir" name="completedDir" type="text" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="field-hint">Сюда переносятся файлы после завершения загрузки.</p>
+          </div>
+
+          <div class="settings-card">
+            <h2>Поведение</h2>
+            <label class="switch-row">
+              <span class="switch-copy">
+                <span class="switch-title">Автоперемещение завершённых</span>
+                <span class="switch-desc">Перемещать готовые файлы в папку завершённых.</span>
+              </span>
+              <span class="switch"><input id="setting-automove" type="checkbox"><span class="switch-slider"></span></span>
+            </label>
+            <label class="switch-row">
+              <span class="switch-copy">
+                <span class="switch-title">Последовательная загрузка</span>
+                <span class="switch-desc">Скачивать части по порядку — удобно для просмотра видео.</span>
+              </span>
+              <span class="switch"><input id="setting-sequential" type="checkbox"><span class="switch-slider"></span></span>
+            </label>
+          </div>
+
+          <div class="settings-card">
+            <h2>Правила FDtor</h2>
+            <dl class="rules">
+              <div><dt>Одновременно скачивается</dt><dd><span id="rule-max">5</span> торрентов</dd></div>
+              <div><dt>Приоритеты скорости</dt><dd><span id="rule-weights">50 / 30 / 20 / 10 / 5</span></dd></div>
+              <div><dt>Лимит отдачи</dt><dd><span id="rule-up">100</span> Мбит/с, всегда</dd></div>
+              <div><dt>Лимит загрузки</dt><dd>без ограничения</dd></div>
+            </dl>
+            <p class="field-hint">Эти значения зафиксированы в первой версии FDtor.</p>
+          </div>
+
+          <div id="settings-error" class="form-error" role="alert" hidden></div>
+          <div class="settings-actions">
+            <button class="save-button" type="submit" id="settings-save">Сохранить</button>
+            <span id="settings-saved" class="saved-note" hidden>Сохранено</span>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="add-dialog" class="dialog" aria-labelledby="add-title">
+    <form id="add-form">
+      <div class="dialog-head">
+        <h2 id="add-title">Добавить торрент</h2>
+        <button type="button" class="dialog-close" id="add-cancel-x" aria-label="Закрыть">×</button>
+      </div>
+      <label class="field">
+        <span>Magnet-ссылка</span>
+        <textarea id="magnet-input" rows="3" placeholder="magnet:?xt=urn:btih:..." spellcheck="false" autocomplete="off"></textarea>
+      </label>
+      <div class="or-line"><span>или</span></div>
+      <label class="file-pick">
+        <input id="torrent-file" type="file" accept=".torrent,application/x-bittorrent" multiple>
+        <span class="file-pick-button">Выбрать .torrent</span>
+        <span id="file-pick-name" class="file-pick-name">Файл не выбран</span>
+      </label>
+      <div id="add-error" class="form-error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" class="button-ghost" id="add-cancel">Отмена</button>
+        <button type="submit" class="button-primary" id="add-submit">Добавить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
+    <div class="dialog-head">
+      <h2 id="delete-title">Удалить торрент?</h2>
+      <button type="button" class="dialog-close" id="delete-cancel-x" aria-label="Закрыть">×</button>
+    </div>
+    <p id="delete-name" class="delete-name"></p>
+    <p class="dialog-copy">Выберите, удалять ли скачанные файлы.</p>
+    <div class="dialog-actions dialog-actions-wrap">
+      <button type="button" class="button-ghost" id="delete-cancel">Отмена</button>
+      <button type="button" class="button-danger-soft" id="delete-torrent-only">Удалить торрент</button>
+      <button type="button" class="button-danger" id="delete-with-files">Удалить с файлами</button>
+    </div>
+  </dialog>
+
+  <div id="context-menu" class="context-menu" role="menu" hidden>
+    <button type="button" role="menuitem" id="context-delete">Удалить торрент…</button>
+  </div>
+
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true" hidden>
+    <div class="drop-overlay-inner">Отпустите, чтобы добавить торрент</div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>Для работы FDtor нужен JavaScript.</noscript>
+  <script src="/app.js"></script>
+</body>
+</html>

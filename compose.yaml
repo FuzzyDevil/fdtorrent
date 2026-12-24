@@ -1,0 +1,48 @@
+name: fdtor
+
+services:
+  transmission:
+    image: lscr.io/linuxserver/transmission:4.1.4
+    container_name: fdtor-transmission
+    restart: always
+    environment:
+      - PUID=0
+      - PGID=0
+      - TZ=Asia/Irkutsk
+      - WHITELIST=127.0.0.1,172.30.50.3
+    volumes:
+      - ./data/transmission:/config
+      - /volume1:/volume1
+    ports:
+      - "51413:51413"
+      - "51413:51413/udp"
+    networks:
+      fdtor:
+        ipv4_address: 172.30.50.2
+
+  fdtor:
+    build: .
+    container_name: fdtor
+    restart: always
+    init: true
+    environment:
+      - PORT=8080
+      - TRANSMISSION_URL=http://transmission:9091/transmission/rpc
+      - DATA_DIR=/data
+    volumes:
+      - ./data/fdtor:/data
+      - /volume1:/volume1
+    ports:
+      - "8090:8080"
+    depends_on:
+      - transmission
+    networks:
+      fdtor:
+        ipv4_address: 172.30.50.3
+
+networks:
+  fdtor:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.50.0/24
