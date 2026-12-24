@@ -10,7 +10,7 @@ const PORT = Number(process.env.PORT || 8080);
 const RPC_URL = process.env.TRANSMISSION_URL || 'http://transmission:9091/transmission/rpc';
 const RPC_AUTH = process.env.TRANSMISSION_AUTH || null;
 
-// Fixed product rules from the FDtor discussion.
+// Fixed product rules from the FDtorrent discussion.
 const MAX_DOWNLOADS = 5;
 const DOWNLOAD_WEIGHTS = [50, 30, 20, 10, 5];
 const UPLOAD_LIMIT_KBPS = 12500; // 100 Mbit/s
@@ -69,7 +69,7 @@ function loadSettings() {
     if (typeof parsed.autoMove === 'boolean') result.autoMove = parsed.autoMove;
     if (typeof parsed.sequential === 'boolean') result.sequential = parsed.sequential;
   } catch (error) {
-    if (error?.code !== 'ENOENT') console.error('[fdtor] settings read failed:', error.message);
+    if (error?.code !== 'ENOENT') console.error('[fdtorrent] settings read failed:', error.message);
   }
   return result;
 }
@@ -84,7 +84,7 @@ function loadMode() {
     const parsed = JSON.parse(fs.readFileSync(MODE_FILE, 'utf8'));
     if (['running', 'paused', 'stopped'].includes(parsed.mode)) return parsed.mode;
   } catch (error) {
-    if (error?.code !== 'ENOENT') console.error('[fdtor] mode read failed:', error.message);
+    if (error?.code !== 'ENOENT') console.error('[fdtorrent] mode read failed:', error.message);
   }
   return 'running';
 }
@@ -533,7 +533,7 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(405);
     response.end();
   } catch (error) {
-    console.error('[fdtor] request error:', error);
+    console.error('[fdtorrent] request error:', error);
     if (!response.headersSent) sendJson(response, 500, { ok: false, error: error.message });
     else response.end();
   }
@@ -543,10 +543,10 @@ async function waitForTransmission() {
   for (let attempt = 0; ; attempt += 1) {
     try {
       await rpc('session-get');
-      console.log('[fdtor] transmission rpc ready');
+      console.log('[fdtorrent] transmission rpc ready');
       return;
     } catch (error) {
-      if (attempt % 10 === 0) console.error('[fdtor] waiting for transmission:', error.message);
+      if (attempt % 10 === 0) console.error('[fdtorrent] waiting for transmission:', error.message);
       await sleep(2000);
     }
   }
@@ -554,7 +554,7 @@ async function waitForTransmission() {
 
 async function start() {
   server.listen(PORT, '0.0.0.0', () => {
-    console.log(`[fdtor] listening on http://0.0.0.0:${PORT}`);
+    console.log(`[fdtorrent] listening on http://0.0.0.0:${PORT}`);
   });
   await waitForTransmission();
   await applySessionSettings();
@@ -566,6 +566,6 @@ async function start() {
 }
 
 start().catch((error) => {
-  console.error('[fdtor] fatal:', error);
+  console.error('[fdtorrent] fatal:', error);
   process.exit(1);
 });

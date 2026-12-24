@@ -1,9 +1,9 @@
-name: fdtor
+name: fdtorrent
 
 services:
   transmission:
     image: lscr.io/linuxserver/transmission:4.1.4
-    container_name: fdtor-transmission
+    container_name: fdtorrent-transmission
     restart: always
     environment:
       - PUID=0
@@ -17,12 +17,12 @@ services:
       - "51413:51413"
       - "51413:51413/udp"
     networks:
-      fdtor:
+      fdtorrent:
         ipv4_address: 172.30.50.2
 
-  fdtor:
+  fdtorrent:
     build: .
-    container_name: fdtor
+    container_name: fdtorrent
     restart: always
     init: true
     environment:
@@ -30,18 +30,18 @@ services:
       - TRANSMISSION_URL=http://transmission:9091/transmission/rpc
       - DATA_DIR=/data
     volumes:
-      - ./data/fdtor:/data
+      - ./data/fdtorrent:/data
       - /volume1:/volume1
     ports:
       - "8090:8080"
     depends_on:
       - transmission
     networks:
-      fdtor:
+      fdtorrent:
         ipv4_address: 172.30.50.3
 
 networks:
-  fdtor:
+  fdtorrent:
     driver: bridge
     ipam:
       config:

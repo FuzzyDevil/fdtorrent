@@ -302,7 +302,7 @@
       updateModeLabel('loading');
       els.modeLabel.textContent = 'Нет связи';
       els.modePill.dataset.mode = 'loading';
-      setBanner(`Нет связи с FDtor: ${error.message}`);
+      setBanner(`Нет связи с FDtorrent: ${error.message}`);
       updateToolbarState(state.data);
     }
   }

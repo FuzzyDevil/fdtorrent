@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>FDtor — загрузки</title>
+  <title>FDtorrent — загрузки</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -13,9 +13,9 @@
     <aside class="sidebar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">F</span>
-        <span>FDtor</span>
+        <span>FDtorrent</span>
       </div>
-      <nav class="nav" aria-label="Разделы FDtor">
+      <nav class="nav" aria-label="Разделы FDtorrent">
         <button class="nav-item is-active" type="button" data-view="downloads" aria-current="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4.2-4.2M12 14l4.2-4.2M5 19h14"/></svg>
           <span>Загрузки</span>
@@ -71,7 +71,7 @@
       <section id="view-settings" class="view" hidden>
         <header class="page-header">
           <h1>Настройки</h1>
-          <p>Папки на NAS и поведение FDtor.</p>
+          <p>Папки на NAS и поведение FDtorrent.</p>
         </header>
         <form id="settings-form" class="settings-form" novalidate>
           <div class="settings-card">
@@ -107,14 +107,14 @@
           </div>
 
           <div class="settings-card">
-            <h2>Правила FDtor</h2>
+            <h2>Правила FDtorrent</h2>
             <dl class="rules">
               <div><dt>Одновременно скачивается</dt><dd><span id="rule-max">5</span> торрентов</dd></div>
               <div><dt>Приоритеты скорости</dt><dd><span id="rule-weights">50 / 30 / 20 / 10 / 5</span></dd></div>
               <div><dt>Лимит отдачи</dt><dd><span id="rule-up">100</span> Мбит/с, всегда</dd></div>
               <div><dt>Лимит загрузки</dt><dd>без ограничения</dd></div>
             </dl>
-            <p class="field-hint">Эти значения зафиксированы в первой версии FDtor.</p>
+            <p class="field-hint">Эти значения зафиксированы в первой версии FDtorrent.</p>
           </div>
 
           <div id="settings-error" class="form-error" role="alert" hidden></div>
@@ -174,7 +174,7 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <noscript>Для работы FDtor нужен JavaScript.</noscript>
+  <noscript>Для работы FDtorrent нужен JavaScript.</noscript>
   <script src="/app.js"></script>
 </body>
 </html>

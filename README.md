@@ -1,9 +1,9 @@
-# FDtor
+# FDtorrent
 
 Минималистичный торрент-клиент для NAS: собственный веб-интерфейс и движок
 Transmission 4.1.4 в отдельном Docker Compose-проекте.
 
-![Экран загрузок FDtor](docs/screenshot.png)
+![Экран загрузок FDtorrent](docs/screenshot.png)
 
 ## Возможности
 
@@ -34,15 +34,15 @@ Transmission 4.1.4 в отдельном Docker Compose-проекте.
 свободные порты `8090`, `51413/tcp`, `51413/udp`.
 
 ```sh
-git clone https://github.com/FuzzyDevil/fdtor.git
-cd fdtor
+git clone https://github.com/FuzzyDevil/fdtorrent.git
+cd fdtorrent
 docker compose up -d --build
 ```
 
 После запуска: `http://<IP-NAS>:8090/`.
 
 Проект рассчитан на пути вида `/volume1/...` и монтирует весь `/volume1` в оба
-контейнера, чтобы пути из настроек работали одновременно в FDtor и Transmission.
+контейнера, чтобы пути из настроек работали одновременно в FDtorrent и Transmission.
 Если на другом хосте структура каталогов отличается, поправьте `compose.yaml` и
 значения по умолчанию в `server.js`.
 
@@ -50,7 +50,7 @@ docker compose up -d --build
 
 ```sh
 docker compose ps
-docker compose logs -f fdtor
+docker compose logs -f fdtorrent
 docker compose logs -f transmission
 docker compose up -d --build
 ```
@@ -59,11 +59,11 @@ docker compose up -d --build
 
 Проект состоит из двух сервисов:
 
-- `fdtor` — небольшой Node.js-сервер без внешних npm-зависимостей и статический
+- `fdtorrent` — небольшой Node.js-сервер без внешних npm-зависимостей и статический
   интерфейс в `public/`. Он проксирует только нужные операции Transmission RPC,
   ведёт очередь и применяет правила.
 - `transmission` — `lscr.io/linuxserver/transmission:4.1.4`. Его RPC-порт `9091`
-  не опубликован на хосте. Разрешён только адрес контейнера FDtor
+  не опубликован на хосте. Разрешён только адрес контейнера FDtorrent
   (`172.30.50.3`). Установка использует подсеть `172.30.50.0/24`; при конфликте
   поменяйте её и whitelist в `compose.yaml`.
 
@@ -74,11 +74,11 @@ docker compose up -d --build
 | `/volume1/Moves/Downloads` | папка загрузок по умолчанию |
 | `/volume1/Media/Moves` | папка завершённых; это `Z:\Moves` на ПК |
 | `./data/transmission` | конфигурация Transmission |
-| `./data/fdtor` | сохранённые настройки FDtor |
+| `./data/fdtorrent` | сохранённые настройки FDtorrent |
 
 Внутри Transmission:
 
-- `download-queue-enabled=false`: очередью и лимитом в 5 загрузок управляет FDtor.
+- `download-queue-enabled=false`: очередью и лимитом в 5 загрузок управляет FDtorrent.
 - `speed-limit-up-enabled=true`, `speed-limit-up=12500` КБ/с.
 - `speed-limit-down-enabled=false`, `alt-speed-enabled=false`.
 - `seedRatioLimited=false`, `idle-seeding-limit-enabled=false` — без ограничений
@@ -112,8 +112,8 @@ docker compose up -d --build
 
 ### Настройки
 
-Настройки хранятся в `/data/settings.json` внутри контейнера FDtor
-(`./data/fdtor/settings.json` на хосте):
+Настройки хранятся в `/data/settings.json` внутри контейнера FDtorrent
+(`./data/fdtorrent/settings.json` на хосте):
 
 ```json
 {
@@ -130,7 +130,7 @@ docker compose up -d --build
 добавленным торрентам. Изменённая папка завершённых используется при следующем
 автоперемещении.
 
-![Настройки FDtor](docs/settings.png)
+![Настройки FDtorrent](docs/settings.png)
 
 ## Автозапуск
 
@@ -146,8 +146,8 @@ systemctl enable docker.service docker.socket
 ## Файлы
 
 ```text
-fdtor/
-├── compose.yaml       # FDtor + Transmission
+fdtorrent/
+├── compose.yaml       # FDtorrent + Transmission
 ├── Dockerfile         # Node 22 Alpine
 ├── package.json
 ├── server.js          # RPC, планировщик, API, статика
@@ -166,7 +166,7 @@ fdtor/
 - Transmission RPC не опубликован наружу; доступ к нему ограничен внутренней сетью
   Compose и whitelist.
 - Контейнеры работают от root, потому что должны писать в существующие каталоги
-  `/volume1` с правами root. FDtor получает доступ ко всему `/volume1`, чтобы
+  `/volume1` с правами root. FDtorrent получает доступ ко всему `/volume1`, чтобы
   работали настраиваемые пути.
 - Первая версия не импортирует торренты из qBittorrent. Старый контейнер
   qBittorrent остаётся рядом и не изменяется.
