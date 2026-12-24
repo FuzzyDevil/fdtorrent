@@ -160,6 +160,13 @@ systemctl enable docker.service docker.socket
 
 На текущей установке они включены. Проверьте после обновления UGOS.
 
+## Внешний доступ
+
+FDtorrent можно открыть через отдельный VPS, оставив сам торрент-клиент и файлы
+на NAS. Схема: HTTPS-прокси на VPS → Basic Auth → обратный SSH-туннель →
+`FDtorrent:8090` на NAS. Пример конфигурации и ограничения безопасности:
+[docs/external-access.md](docs/external-access.md).
+
 ## Файлы
 
 ```text
