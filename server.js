@@ -27,7 +27,7 @@ const DEFAULT_SETTINGS = {
 const TORRENT_FIELDS = [
   'id', 'name', 'status', 'totalSize', 'percentDone', 'rateDownload', 'rateUpload',
   'eta', 'uploadRatio', 'addedDate', 'error', 'errorString', 'downloadDir',
-  'leftUntilDone', 'queuePosition',
+  'leftUntilDone', 'queuePosition', 'recheckProgress',
 ];
 
 let settings = loadSettings();
@@ -251,7 +251,8 @@ async function tick() {
           toStart.push(torrent.id);
           lastStartAttempt.set(torrent.id, now + 3000);
         }
-      } else if (!shouldBeRunning && Number(torrent.status) !== 0) {
+      } else if (!shouldBeRunning && Number(torrent.status) !== 0 && ![1, 2].includes(Number(torrent.status))) {
+        // Checking (1/2) is not downloading; let a hash check finish before pausing the torrent.
         toStop.push(torrent.id);
       }
     }
@@ -301,7 +302,7 @@ async function tick() {
     };
     const shares = activeDownloads.length >= 2 ? normalizedShares(activeDownloads.length) : [];
     const priorityByIndex = new Map(activeDownloads.map((torrent, index) => [torrent.id, index]));
-    latestState = {
+          latestState = {
       ready: true,
       mode,
       settings,
@@ -314,6 +315,7 @@ async function tick() {
           name: torrent.name,
           status: torrent.status,
           percent: torrent.percentDone,
+          recheckProgress: torrent.recheckProgress || 0,
           size: torrent.totalSize,
           rateDown: torrent.rateDownload,
           rateUp: torrent.rateUpload,
@@ -427,6 +429,7 @@ async function handleApi(request, response, pathname) {
         let verifyStarted = false;
         if (duplicate?.id !== undefined) {
           try {
+            await rpc('torrent-start', { ids: [duplicate.id] });
             await rpc('torrent-verify', { ids: [duplicate.id] });
             verifyStarted = true;
           } catch (error) {
@@ -446,6 +449,7 @@ async function handleApi(request, response, pathname) {
       let verifyStarted = false;
       if (addedTorrent?.id !== undefined) {
         try {
+          await rpc('torrent-start', { ids: [addedTorrent.id] });
           await rpc('torrent-verify', { ids: [addedTorrent.id] });
           verifyStarted = true;
         } catch (error) {
@@ -487,6 +491,7 @@ async function handleApi(request, response, pathname) {
       return true;
     }
     try {
+      await rpc('torrent-start', { ids: [id] });
       await rpc('torrent-verify', { ids: [id] });
       await tick();
       sendJson(response, 200, { ok: true });

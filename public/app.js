@@ -125,6 +125,10 @@
 
   function statusInfo(torrent, data) {
     if (Number(torrent.error) === 3) return { label: 'Ошибка', cls: 'status-error' };
+    if ([1, 2].includes(Number(torrent.status))) {
+      const progress = Math.round((Number(torrent.recheckProgress) || 0) * 100);
+      return { label: progress > 0 ? `Проверка… ${progress}%` : 'Проверка…', cls: 'status-muted' };
+    }
     if (torrent.complete) return { label: 'Скачан', cls: 'status-complete' };
     if (data.mode === 'stopped') return { label: 'Остановлен', cls: 'status-paused' };
     if (data.mode === 'paused') return { label: 'Пауза', cls: 'status-paused' };
