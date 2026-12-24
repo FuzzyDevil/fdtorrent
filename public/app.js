@@ -265,10 +265,11 @@
       els.emptyState.hidden = true;
       return;
     }
+    const visibleTorrents = data.torrents.filter((torrent) => !torrent.complete);
     const fragment = document.createDocumentFragment();
-    for (const torrent of data.torrents) fragment.appendChild(createTorrentRow(torrent, data));
+    for (const torrent of visibleTorrents) fragment.appendChild(createTorrentRow(torrent, data));
     els.torrentList.appendChild(fragment);
-    els.emptyState.hidden = data.torrents.length > 0;
+    els.emptyState.hidden = visibleTorrents.length > 0;
   }
 
   function fillSettings(data) {

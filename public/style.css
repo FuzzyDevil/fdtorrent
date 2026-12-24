@@ -230,6 +230,7 @@ body[data-mode="running"] #btn-start { color: var(--accent); border-color: rgba(
 .empty-icon { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 16px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font-size: 28px; }
 .empty-state h2 { margin: 0 0 8px; font-size: 18px; }
 .empty-state p { margin: 0 auto; max-width: 470px; color: var(--muted); font-size: 13.5px; }
+.empty-state .empty-note { margin-top: 14px; color: #5f6c7b; font-size: 12px; }
 .empty-state b { color: #bad8c7; font-weight: 600; }
 .drop-hint { margin-top: 16px; color: #55616f; font-size: 12px; text-align: center; }
 
