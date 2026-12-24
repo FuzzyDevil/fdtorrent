@@ -342,8 +342,10 @@ body[data-mode="running"] #btn-start { color: var(--accent); border-color: rgba(
   background: #171e27;
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
 }
-.context-menu button { display: block; width: 100%; padding: 9px 11px; border: 0; border-radius: 7px; background: transparent; color: #ffb5b5; text-align: left; font-size: 13px; }
-.context-menu button:hover { background: var(--danger-soft); }
+.context-menu button { display: block; width: 100%; padding: 9px 11px; border: 0; border-radius: 7px; background: transparent; color: var(--text); text-align: left; font-size: 13px; }
+.context-menu button:hover { background: rgba(255, 255, 255, 0.055); }
+.context-menu #context-delete { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--border-soft); border-radius: 0 0 7px 7px; color: #ffb5b5; }
+.context-menu #context-delete:hover { background: var(--danger-soft); }
 
 .drop-overlay {
   position: fixed;

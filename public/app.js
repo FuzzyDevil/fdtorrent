@@ -50,6 +50,7 @@
     deleteTorrentOnly: $('#delete-torrent-only'),
     deleteWithFiles: $('#delete-with-files'),
     contextMenu: $('#context-menu'),
+    contextVerify: $('#context-verify'),
     contextDelete: $('#context-delete'),
     dropOverlay: $('#drop-overlay'),
     toast: $('#toast'),
@@ -597,6 +598,18 @@
       const target = state.contextTarget;
       hideContextMenu();
       if (target) openDeleteDialog(target);
+    });
+    els.contextVerify.addEventListener('click', async () => {
+      const target = state.contextTarget;
+      hideContextMenu();
+      if (!target) return;
+      try {
+        await api('/api/verify', { id: target.id });
+        await refreshOnce();
+        toast('Проверка файлов по хешам запущена.');
+      } catch (error) {
+        toast(error.message, true);
+      }
     });
     document.addEventListener('click', (event) => {
       if (!els.contextMenu.hidden && !els.contextMenu.contains(event.target)) hideContextMenu();

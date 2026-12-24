@@ -35,6 +35,7 @@ let mode = loadMode();
 let rpcSessionId = '';
 let ready = false;
 let tickInProgress = false;
+let schedulerHold = false;
 let lastTickError = null;
 let latestState = {
   ready: false,
@@ -217,7 +218,7 @@ async function clearOrApplyDownloadLimits(torrents, activeDownloads, allowWeight
 }
 
 async function tick() {
-  if (tickInProgress) return;
+  if (tickInProgress || schedulerHold) return;
   tickInProgress = true;
   try {
     const result = await rpc('torrent-get', { fields: TORRENT_FIELDS });
@@ -405,7 +406,9 @@ async function handleApi(request, response, pathname) {
       sendJson(response, 400, { ok: false, error: 'Нужна magnet-ссылка или .torrent-файл' });
       return true;
     }
-    const args = { paused: false, 'download-dir': settings.downloadDir };
+    // Hold the new torrent until local data has been hash-checked. This makes
+    // an existing full or partial download reusable instead of restarting at 0%.
+    const args = { paused: true, 'download-dir': settings.downloadDir };
     if (magnet) {
       if (!magnet.toLowerCase().startsWith('magnet:')) {
         sendJson(response, 400, { ok: false, error: 'Это не magnet-ссылка' });
@@ -416,19 +419,44 @@ async function handleApi(request, response, pathname) {
       args.metainfo = metainfo;
     }
     if (settings.sequential) args.sequential_download = true;
+    schedulerHold = true;
     try {
       const result = await rpc('torrent-add', args);
       if (result['torrent-duplicate']) {
-        sendJson(response, 200, { ok: true, duplicate: true, name: result['torrent-duplicate'].name });
+        const duplicate = result['torrent-duplicate'];
+        let verifyStarted = false;
+        if (duplicate?.id !== undefined) {
+          try {
+            await rpc('torrent-verify', { ids: [duplicate.id] });
+            verifyStarted = true;
+          } catch (error) {
+            lastTickError = `Проверка файлов не запустилась: ${error.message}`;
+          }
+        }
+        schedulerHold = false;
+        await tick();
+        sendJson(response, 200, { ok: true, duplicate: true, name: duplicate.name, verifyStarted });
         return true;
       }
+      const addedTorrent = result['torrent-added'];
       if (mode !== 'running') {
         mode = 'running';
         saveMode();
       }
+      let verifyStarted = false;
+      if (addedTorrent?.id !== undefined) {
+        try {
+          await rpc('torrent-verify', { ids: [addedTorrent.id] });
+          verifyStarted = true;
+        } catch (error) {
+          lastTickError = `Проверка файлов не запустилась: ${error.message}`;
+        }
+      }
+      schedulerHold = false;
       await tick();
-      sendJson(response, 200, { ok: true, duplicate: false, name: result['torrent-added']?.name || null });
+      sendJson(response, 200, { ok: true, duplicate: false, name: addedTorrent?.name || null, verifyStarted });
     } catch (error) {
+      schedulerHold = false;
       sendJson(response, 500, { ok: false, error: error.message });
     }
     return true;
@@ -443,6 +471,23 @@ async function handleApi(request, response, pathname) {
     }
     try {
       await rpc('torrent-remove', { ids: [id], 'delete-local-data': Boolean(body.deleteFiles) });
+      await tick();
+      sendJson(response, 200, { ok: true });
+    } catch (error) {
+      sendJson(response, 500, { ok: false, error: error.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/verify') {
+    const body = await readJson(request);
+    const id = Number(body.id);
+    if (!Number.isFinite(id)) {
+      sendJson(response, 400, { ok: false, error: 'Неверный id торрента' });
+      return true;
+    }
+    try {
+      await rpc('torrent-verify', { ids: [id] });
       await tick();
       sendJson(response, 200, { ok: true });
     } catch (error) {
