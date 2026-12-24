@@ -19,6 +19,10 @@
     totalDown: $('#total-down'),
     totalUp: $('#total-up'),
     activeCount: $('#active-count'),
+    statusDownload: $('#status-download'),
+    statusUpload: $('#status-upload'),
+    statusActive: $('#status-active'),
+    statusMode: $('#status-mode'),
     errorBanner: $('#error-banner'),
     loadingNote: $('#loading-note'),
     torrentList: $('#torrent-list'),
@@ -171,7 +175,10 @@
 
   function updateModeLabel(mode) {
     const labels = { running: 'Работает', paused: 'Пауза', stopped: 'Остановлено' };
-    els.modeLabel.textContent = labels[mode] || 'Подключение…';
+    const label = labels[mode] || 'Подключение…';
+    els.modeLabel.textContent = label;
+    els.statusMode.textContent = label;
+    els.statusMode.dataset.mode = mode;
     els.modePill.dataset.mode = mode;
     document.body.dataset.mode = mode;
   }
@@ -290,6 +297,9 @@
     els.totalUp.textContent = formatSpeed(data.totals?.uploadSpeed);
     els.activeCount.textContent = `скачивается ${data.totals?.activeDownloadCount ?? 0} из ${data.rules?.maxDownloads ?? 5}`;
     els.activeCount.title = 'Активные скачивания / максимум';
+    els.statusDownload.textContent = formatSpeed(data.totals?.downloadSpeed);
+    els.statusUpload.textContent = formatSpeed(data.totals?.uploadSpeed);
+    els.statusActive.textContent = `${data.totals?.activeDownloadCount ?? 0} / ${data.rules?.maxDownloads ?? 5}`;
     setBanner(data.error ? String(data.error) : '');
     if (state.view === 'downloads') renderDownloads(data);
     if (state.view === 'settings' && !state.settingsDirty) fillSettings(data);
@@ -305,6 +315,7 @@
       state.online = false;
       updateModeLabel('loading');
       els.modeLabel.textContent = 'Нет связи';
+      els.statusMode.textContent = 'Нет связи';
       els.modePill.dataset.mode = 'loading';
       setBanner(`Нет связи с FDtorrent: ${error.message}`);
       updateToolbarState(state.data);

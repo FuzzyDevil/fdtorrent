@@ -127,6 +127,28 @@
     </main>
   </div>
 
+  <footer class="status-bar" aria-label="Строка состояния">
+    <div class="status-bar-inner">
+      <div class="status-bar-group">
+        <span class="status-bar-item">
+          <span class="status-bar-label">Скачивание</span>
+          <span class="status-bar-value" id="status-download">0 Б/с</span>
+        </span>
+        <span class="status-bar-item status-bar-optional">
+          <span class="status-bar-label">Раздача</span>
+          <span class="status-bar-value" id="status-upload">0 Б/с</span>
+        </span>
+      </div>
+      <div class="status-bar-group">
+        <span class="status-bar-item status-bar-optional">
+          <span class="status-bar-label">Активно</span>
+          <span class="status-bar-value" id="status-active">0 / 5</span>
+        </span>
+        <span class="status-bar-item status-bar-mode" id="status-mode" data-mode="loading">Подключение…</span>
+      </div>
+    </div>
+  </footer>
+
   <dialog id="add-dialog" class="dialog" aria-labelledby="add-title">
     <form id="add-form">
       <div class="dialog-head">
